@@ -334,7 +334,7 @@ gantt
 
 **Exit criteria (release gate R1):** all *Must* R1 requirements are met; CI is green including E2E and a11y; Lighthouse mobile is ≥ 90 on the landing page; there are no open high-severity bugs; the product owner signs off.
 
-**Status (2026-12-20):** the code is done. CI is green with E2E (153 tests, phone and desktop) and the accessibility checks; the landing page scores 95 on Lighthouse mobile; no known high-severity bugs are open. Waiting for the owner: P8-06 (TalkBack and VoiceOver on real phones), P8-09 (native Bangla review), P8-11 (usability test), P8-12 (server, domain and keys: DEPLOYMENT.md Step 11), a decision on NFR-PERF-05, and the sign-off.
+**Status (2026-12-20):** the code is done. CI is green: 229 end-to-end tests pass on Android Chrome, iPhone Safari and desktop Chrome, with the accessibility and Content Security Policy checks; the landing page scores 95 on Lighthouse mobile; no known high-severity bugs are open. Waiting for the owner: P8-06 (TalkBack and VoiceOver on real phones), P8-09 (native Bangla review), P8-11 (usability test), P8-12 (server, domain and keys: DEPLOYMENT.md Step 11), a decision on NFR-PERF-05, and the sign-off.
 
 ---
 

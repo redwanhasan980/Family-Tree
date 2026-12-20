@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio, readTokens } from './contrast';
+import { blend, contrastRatio, readTokens } from './contrast';
 
 const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8');
 
@@ -41,6 +41,16 @@ describe.each([
     expect(tokens[bg], `missing --${bg}`).toBeDefined();
     expect(contrastRatio(tokens[fg]!, tokens[bg]!)).toBeGreaterThanOrEqual(min);
   });
+
+  // Selected rows and cards tint the page with `bg-primary/10`, and their secondary text
+  // stays muted (List, Everyone, Family card). P8-06 found this pair below AA.
+  it.each(['background', 'surface', 'surface-muted'])(
+    'muted-foreground on primary/10 over %s meets 4.5:1',
+    (base) => {
+      const tinted = blend(tokens.primary!, tokens[base]!, 0.1);
+      expect(contrastRatio(tokens['muted-foreground']!, tinted)).toBeGreaterThanOrEqual(TEXT);
+    },
+  );
 });
 
 describe('contrastRatio', () => {
@@ -50,6 +60,13 @@ describe('contrastRatio', () => {
 
   it('rejects malformed colours', () => {
     expect(() => contrastRatio('red', '#ffffff')).toThrow();
+  });
+});
+
+describe('blend', () => {
+  it('mixes channel by channel', () => {
+    expect(blend('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(blend('#0f6b4f', '#ffffff', 0)).toBe('#ffffff');
   });
 });
 

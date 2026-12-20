@@ -27,7 +27,7 @@
   --secondary: #f3eee6;
   --secondary-foreground: #1f2933;
   --muted: #f3eee6;
-  --muted-foreground: #5f6b76;
+  --muted-foreground: #57626c;
   --accent: #f3eee6;
   --accent-foreground: #1f2933;
   --highlight: #e8a33d;
@@ -254,6 +254,15 @@
 @keyframes landing-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* Outside any layer, so it wins over Tailwind's utilities: spinners and skeletons stand
+   still with reduced motion; the text beside each one says what is happening. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
   }
 }
 

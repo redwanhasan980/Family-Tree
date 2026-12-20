@@ -63,10 +63,11 @@ export function LanguageSwitch({
               : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
           )}
         >
-          {compact ? (
+          {/* The name starts with the visible text, so voice control finds "EN" (WCAG 2.5.3). */}
+          {compact && COMPACT_LABELS[value] !== LOCALE_LABELS[value] ? (
             <>
-              <span aria-hidden>{COMPACT_LABELS[value]}</span>
-              <span className="sr-only">{LOCALE_LABELS[value]}</span>
+              {COMPACT_LABELS[value]}
+              <span className="sr-only"> ({LOCALE_LABELS[value]})</span>
             </>
           ) : (
             LOCALE_LABELS[value]

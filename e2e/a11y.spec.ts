@@ -4,13 +4,11 @@ import { openExport } from './support/export';
 import { familyOfFour, findPerson, isPhone, openView } from './support/family';
 import { expect, test, type Page } from './support/test';
 
-// Dark mode on every screen (P8-05, UX-05): the theme follows the system, and every
-// screen passes axe (contrast included) with the whole page checked, not only `main`.
+// Accessibility across every screen (P8-05 dark mode, P8-06 audit): the whole page, not
+// only `main`, passes axe (contrast included) in light and in dark mode, and nothing moves
+// for people who ask for reduced motion (NFR-A11Y-01).
 
-test.use({ colorScheme: 'dark' });
-
-async function expectAccessibleDark(page: Page, screen: string): Promise<void> {
-  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+async function expectAccessiblePage(page: Page, screen: string): Promise<void> {
   // Colours are checked as drawn: let fades and slides finish first.
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))),
@@ -25,50 +23,101 @@ async function expectAccessibleDark(page: Page, screen: string): Promise<void> {
   ).toEqual([]);
 }
 
-test('public and account pages in dark mode', async ({ page }) => {
-  for (const path of ['/en', '/bn', '/en/help', '/en/privacy', '/en/login', '/en/signup']) {
-    await page.goto(path);
-    await expectAccessibleDark(page, path);
-  }
-  await page.goto('/en/trees');
-  await expect(page.getByRole('button', { name: 'Create a family tree' })).toBeVisible();
-  await expectAccessibleDark(page, 'trees');
-});
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`${scheme} mode`, () => {
+    test.use({ colorScheme: scheme });
 
-test('the editor, its panels and every view in dark mode', async ({ page }) => {
-  await familyOfFour(page);
-  await expectAccessibleDark(page, 'tree');
+    const check = async (page: Page, screen: string) => {
+      if (scheme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+      else await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+      await expectAccessiblePage(page, `${screen} (${scheme})`);
+    };
 
-  await findPerson(page, 'Rahim');
-  await expectAccessibleDark(page, 'tree with a selection');
+    test('public and account pages', async ({ page }) => {
+      for (const path of ['/en', '/bn', '/en/help', '/en/privacy', '/en/login', '/en/signup']) {
+        await page.goto(path);
+        await check(page, path);
+      }
+      await page.goto('/en/trees');
+      await expect(page.getByRole('button', { name: 'Create a family tree' })).toBeVisible();
+      await check(page, 'trees');
+    });
 
-  await page
-    .getByRole('button', { name: 'Add a relative of Rahim' })
-    .filter({ visible: true })
-    .last()
-    .click();
-  // A popover named for the person on desktop, a sheet titled "Add a relative" on phones.
-  await expect(page.getByRole('dialog', { name: /^Add a relative/ })).toBeVisible();
-  await expectAccessibleDark(page, 'add a relative');
-  await page.keyboard.press('Escape');
+    test('the editor, its panels and every view', async ({ page }) => {
+      await familyOfFour(page);
+      await check(page, 'tree');
 
-  if (isPhone(page)) await page.getByRole('button', { name: 'Details: Rahim' }).click();
-  await expect(page.getByRole('button', { name: 'Show ancestors' })).toBeVisible();
-  await expectAccessibleDark(page, 'details');
-  if (isPhone(page)) await page.keyboard.press('Escape');
+      await findPerson(page, 'Rahim');
+      await check(page, 'tree with a selection');
 
-  if (!isPhone(page)) {
-    await page.getByRole('button', { name: 'What the colours mean' }).click();
-    await expect(page.getByRole('dialog', { name: /^Colours/ })).toBeVisible();
-    await expectAccessibleDark(page, 'legend');
-    await page.keyboard.press('Escape');
-  }
+      await page
+        .getByRole('button', { name: 'Add a relative of Rahim' })
+        .filter({ visible: true })
+        .last()
+        .click();
+      // A popover named for the person on desktop, a sheet titled "Add a relative" on phones.
+      await expect(page.getByRole('dialog', { name: /^Add a relative/ })).toBeVisible();
+      await check(page, 'add a relative');
+      await page.keyboard.press('Escape');
 
-  for (const view of ['Family', 'Circle', 'List'] as const) {
-    await openView(page, view);
-    await expectAccessibleDark(page, view);
-  }
+      if (isPhone(page)) await page.getByRole('button', { name: 'Details: Rahim' }).click();
+      await expect(page.getByRole('button', { name: 'Show ancestors' })).toBeVisible();
+      await check(page, 'details');
+      if (isPhone(page)) await page.keyboard.press('Escape');
 
-  await openExport(page);
-  await expectAccessibleDark(page, 'export');
+      if (!isPhone(page)) {
+        await page.getByRole('button', { name: 'What the colours mean' }).click();
+        await expect(page.getByRole('dialog', { name: /^Colours/ })).toBeVisible();
+        await check(page, 'legend');
+        await page.keyboard.press('Escape');
+      }
+
+      for (const view of ['Family', 'Circle', 'List'] as const) {
+        await openView(page, view);
+        await check(page, view);
+      }
+
+      await openExport(page);
+      await check(page, 'export');
+    });
+  });
+}
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('adding people and moving between views starts no animation', async ({ page }) => {
+    // Colour and opacity changes may stay (WCAG 2.3.3 is about motion); movement may not.
+    const running = () =>
+      page.evaluate(() => {
+        const MOVES =
+          /^(transform|translate|scale|rotate|left|top|right|bottom|x|y|cx|cy|r|d|width|height|stroke-dashoffset|offset)/;
+        return document
+          .getAnimations()
+          .filter((animation) => animation.playState === 'running')
+          .flatMap((animation) => {
+            const effect = animation.effect as KeyframeEffect | null;
+            const properties =
+              animation instanceof CSSTransition
+                ? [animation.transitionProperty]
+                : (effect?.getKeyframes() ?? []).flatMap((frame) =>
+                    Object.keys(frame).filter(
+                      (key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key),
+                    ),
+                  );
+            const moving = properties.filter((property) =>
+              MOVES.test(property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)),
+            );
+            const target = effect?.target;
+            const what = target instanceof Element ? target.outerHTML.slice(0, 60) : 'unknown';
+            return moving.length > 0 ? [`${moving.join(',')}: ${what}`] : [];
+          });
+      });
+    await familyOfFour(page);
+    expect(await running()).toEqual([]);
+    await openView(page, 'Family');
+    expect(await running()).toEqual([]);
+    await openView(page, 'Circle');
+    expect(await running()).toEqual([]);
+  });
 });

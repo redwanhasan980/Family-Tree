@@ -1484,7 +1484,7 @@ Defined as CSS variables in `src/app/globals.css` (Tailwind v4 `@theme`) and red
 | `--surface` | `#FFFFFF` | `#1A2027` | cards, sheets, panels |
 | `--surface-muted` | `#F3EEE6` | `#222A33` | deceased cards, inputs, hovers |
 | `--foreground` | `#1F2933` | `#EEF1F4` | primary text |
-| `--muted-foreground` | `#5F6B76` | `#A3AEB9` | secondary text |
+| `--muted-foreground` | `#57626C` | `#A3AEB9` | secondary text (darkened in P8-06 so it also passes on selected rows, `bg-primary/10`) |
 | `--border` | `#E6DFD3` | `#2E3843` | hairlines |
 | `--connector` | `#C9BFAE` | `#4A5664` | tree lines |
 | `--primary` | `#0F6B4F` | `#34B98A` | primary actions, selection ring (heritage green) |
@@ -1497,7 +1497,7 @@ Defined as CSS variables in `src/app/globals.css` (Tailwind v4 `@theme`) and red
 
 All text and background pairs meet WCAG AA (4.5:1 for body text, 3:1 for large text and UI components). This is verified by `src/lib/design/contrast.test.ts`, which reads the tokens from `globals.css` and fails CI if any pair drops below its threshold.
 
-*As built in P8 (dark mode, UX-05):* `e2e/dark.spec.ts` runs axe on the whole page (not only `main`) with the system set to dark, on the landing, help, privacy, log-in, sign-up and trees pages, and in the editor on the tree, a selection, the add-relative menu, the details panel, the colours legend, the Family, Circle and List views and the export dialog. Exports stay light (§ export stage). Popovers that act as dialogs are named by their title (`aria-labelledby` with `useId`), and a button whose visible text is a name keeps that text as its accessible name, with any extra words in an `sr-only` span (axe's label-content-name-mismatch).
+*As built in P8 (dark mode, UX-05):* `e2e/a11y.spec.ts` runs axe on the whole page (not only `main`) with the system set to dark, on the landing, help, privacy, log-in, sign-up and trees pages, and in the editor on the tree, a selection, the add-relative menu, the details panel, the colours legend, the Family, Circle and List views and the export dialog. Exports stay light (§ export stage). Popovers that act as dialogs are named by their title (`aria-labelledby` with `useId`), and a button whose visible text is a name keeps that text as its accessible name, with any extra words in an `sr-only` span (axe's label-content-name-mismatch).
 
 ### 21.3 Data colours (branch, gender, generation)
 
@@ -1748,6 +1748,12 @@ Tip: pasting a multi-line list creates one row per line. Gender is guessed from 
 - **Touch:** targets are at least 44 × 44 px. Gestures always have a button alternative (zoom buttons, menu instead of long-press).
 - **Forms:** labels, input-associated errors, `autocomplete` attributes, and `inputmode="tel"` for phone fields.
 - **Testing:** `@axe-core/playwright` on key pages in both locales; manual checks with TalkBack and VoiceOver before each release.
+
+*As built in P8-06:* `e2e/a11y.spec.ts` runs axe on the **whole page** in light and in dark mode, at phone and desktop sizes, on every public and account page and on each editor screen (tree, selection, add-relative menu, details, legend, Family, Circle, List, export). It also checks that, with reduced motion, nothing moves while people are added and views change. Colour and opacity changes may stay; transforms, positions and sizes may not. The audit found and fixed:
+- secondary text on selected rows (`bg-primary/10`) at 4.45:1, so the light `--muted-foreground` became `#57626C`, and `contrast.test.ts` now checks muted text on that tint;
+- spinners kept turning with reduced motion, so an unlayered rule in `globals.css` stops `animate-spin`/`animate-pulse` (inside a layer it loses to Tailwind's utilities);
+- the compact language button read "English" while showing "EN", so its name now starts with the visible text (WCAG 2.5.3).
+A Tab-only walk through the editor reached every control in order with a visible ring. The TalkBack and VoiceOver pass needs real phones and is part of the usability test (P8-11).
 
 ---
 

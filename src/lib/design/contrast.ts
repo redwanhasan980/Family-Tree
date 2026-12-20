@@ -19,6 +19,20 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** `top` drawn at `alpha` opacity over `bottom` (Tailwind's `bg-primary/10` over the page). */
+export function blend(top: string, bottom: string, alpha: number): string {
+  const rgb = (hex: string) => {
+    const n = Number.parseInt(hex.trim().slice(1), 16);
+    luminance(hex); // validates the format
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const [a, b] = [rgb(top), rgb(bottom)];
+  return `#${a
+    .map((channelValue, i) => Math.round(alpha * channelValue + (1 - alpha) * b[i]!))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
 /** Reads `--name: #hex;` declarations from one CSS rule block (for example `:root` or `.dark`). */
 export function readTokens(css: string, selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`);

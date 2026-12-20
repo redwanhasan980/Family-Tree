@@ -14,6 +14,7 @@ import {
   UserCogIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 import { AppName } from '@/components/app/AppName';
 import { LanguageSwitch, LOCALE_LABELS, useSwitchLocale } from '@/components/app/LanguageSwitch';
@@ -118,6 +119,7 @@ export function EditorHeader({
   onExport: () => void;
 }) {
   const t = useTranslations();
+  const statisticsId = useId();
   const { session } = useSession();
   const guest = session.status === 'guest';
   const { undo, redo, undoLabel, redoLabel } = useUndoRedo();
@@ -194,8 +196,10 @@ export function EditorHeader({
                   <ChartColumnIcon className="size-5" aria-hidden />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-72">
-                <p className="mb-1 font-semibold">{t('statistics.title')}</p>
+              <PopoverContent align="end" className="w-72" aria-labelledby={statisticsId}>
+                <p id={statisticsId} className="mb-1 font-semibold">
+                  {t('statistics.title')}
+                </p>
                 <StatisticsList />
               </PopoverContent>
             </Popover>

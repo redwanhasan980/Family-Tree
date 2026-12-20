@@ -2,6 +2,7 @@
 
 import { CircleHelpIcon, MarsIcon, PaletteIcon, VenusIcon, type LucideIcon } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -114,6 +115,7 @@ export function LegendButton({
 }) {
   const t = useTranslations();
   const { colorBy, entries } = useLegendEntries(heads, generations);
+  const titleId = useId();
   if (entries.length === 0) return null;
 
   return (
@@ -123,8 +125,8 @@ export function LegendButton({
           <PaletteIcon aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent side="right" align="end" className="w-64">
-        <PopoverTitle className="mb-2 text-sm font-semibold">
+      <PopoverContent side="right" align="end" className="w-64" aria-labelledby={titleId}>
+        <PopoverTitle id={titleId} className="mb-2 text-sm font-semibold">
           {t('legend.title')}: {t(`treeSettings.colorByOptions.${colorBy}`)}
         </PopoverTitle>
         <ul className="space-y-1.5 text-sm">

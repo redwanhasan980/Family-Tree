@@ -25,11 +25,13 @@ function Bar({ person, actions }: { person: Person; actions?: ReactNode }) {
         type="button"
         className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={() => uiStore.getState().setDetailsOpen(true)}
-        aria-label={`${t('openDetails')}: ${name.text}`}
       >
-        <Avatar name={name} photo={photo} size="sm" />
+        <span aria-hidden className="contents">
+          <Avatar name={name} photo={photo} size="sm" />
+        </span>
         <span className="min-w-0 flex-1">
           <span lang={name.lang} className="block truncate font-semibold">
+            <span className="sr-only">{t('openDetails')}: </span>
             {name.text}
           </span>
           {years && <span className="block text-xs text-muted-foreground">{years}</span>}

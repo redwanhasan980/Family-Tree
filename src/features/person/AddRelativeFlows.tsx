@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 
 import {
   Drawer,
@@ -89,6 +89,7 @@ function QuickAddMenu({ flow }: { flow: AddFlow }) {
   const person = useTree((s) => s.persons.get(flow.personId));
   const nameDisplay = useTree((s) => s.tree?.settings.nameDisplay ?? 'auto');
   const anchor = flow.anchor;
+  const titleId = useId();
   const virtualRef = useMemo(
     () => ({
       current: {
@@ -108,8 +109,15 @@ function QuickAddMenu({ flow }: { flow: AddFlow }) {
     return (
       <Popover open onOpenChange={close}>
         <PopoverAnchor virtualRef={virtualRef} />
-        <PopoverContent side="right" align="start" className="w-72 space-y-2 p-2">
-          <p className="px-2 pt-1 text-sm font-semibold">{title}</p>
+        <PopoverContent
+          side="right"
+          align="start"
+          className="w-72 space-y-2 p-2"
+          aria-labelledby={titleId}
+        >
+          <p id={titleId} className="px-2 pt-1 text-sm font-semibold">
+            {title}
+          </p>
           <RelativeActions personId={flow.personId} layout="list" />
         </PopoverContent>
       </Popover>

@@ -1497,6 +1497,8 @@ Defined as CSS variables in `src/app/globals.css` (Tailwind v4 `@theme`) and red
 
 All text and background pairs meet WCAG AA (4.5:1 for body text, 3:1 for large text and UI components). This is verified by `src/lib/design/contrast.test.ts`, which reads the tokens from `globals.css` and fails CI if any pair drops below its threshold.
 
+*As built in P8 (dark mode, UX-05):* `e2e/dark.spec.ts` runs axe on the whole page (not only `main`) with the system set to dark, on the landing, help, privacy, log-in, sign-up and trees pages, and in the editor on the tree, a selection, the add-relative menu, the details panel, the colours legend, the Family, Circle and List views and the export dialog. Exports stay light (§ export stage). Popovers that act as dialogs are named by their title (`aria-labelledby` with `useId`), and a button whose visible text is a name keeps that text as its accessible name, with any extra words in an `sr-only` span (axe's label-content-name-mismatch).
+
 ### 21.3 Data colours (branch, gender, generation)
 
 These colours follow the data-visualization rules: identity uses a **fixed-order categorical palette**; ordered data uses **one hue from light to dark**; text always uses the text tokens, never the series colour.

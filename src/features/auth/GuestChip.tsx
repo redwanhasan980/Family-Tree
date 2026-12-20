@@ -2,6 +2,7 @@
 
 import { UserRoundIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils';
 /** Header chip that explains guest storage and invites sign-up (AUTH-03). */
 export function GuestChip({ className }: { className?: string }) {
   const t = useTranslations('guest');
+  const titleId = useId();
 
   return (
     <Popover>
@@ -27,8 +29,10 @@ export function GuestChip({ className }: { className?: string }) {
           {t('chip')}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-3">
-        <p className="font-semibold">{t('title', { appName: APP_NAME })}</p>
+      <PopoverContent align="end" className="w-80 space-y-3" aria-labelledby={titleId}>
+        <p id={titleId} className="font-semibold">
+          {t('title', { appName: APP_NAME })}
+        </p>
         <p className="text-sm text-muted-foreground">{t('body')}</p>
         <p className="text-xs text-muted-foreground">{t('retention')}</p>
         <Button asChild className="w-full">

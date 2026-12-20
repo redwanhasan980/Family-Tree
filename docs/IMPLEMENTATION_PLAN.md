@@ -322,7 +322,7 @@ gantt
 - [x] **P8-02** **First-run wizard** (language → oldest ancestor → children → tour), coach marks per view, empty states; sample tree *(Could, not built)*. *(ONB-02/03/04)*
 - [x] **P8-03** Wire the milestone upgrade prompts (5th person, first export, 3rd visit, 7-day snooze) and celebrations. *(AUTH-03, UX-04)*
 - [x] **P8-04** Help/FAQ and Privacy pages (bn/en), covering guest storage, retention, Cloudinary and deletion. *(ONB-05, NFR-PRIV-02)*
-- [ ] **P8-05** Dark-mode polish across all screens and views. *(UX-05)*
+- [x] **P8-05** Dark-mode polish across all screens and views. *(UX-05)* *(Every screen was reviewed in dark mode at phone and desktop sizes; `e2e/dark.spec.ts` keeps them at zero serious axe issues.)*
 - [ ] **P8-06** **Accessibility audit:** axe at 0 serious issues, keyboard pass, TalkBack and VoiceOver pass; fixes. *(NFR-A11Y-*)*
 - [ ] **P8-07** **Performance pass:** bundle analysis, code-splitting checks, Lighthouse budgets in CI, FPS trace on the 500-person fixture. *(NFR-PERF-*)*
 - [x] **P8-13** Tree view extras moved from P6-07 *(Could)*: generation labels along the side ("১ম প্রজন্ম" / "Generation 1") *(TV-10)* and a minimap for large trees on desktop *(TV-07)*.

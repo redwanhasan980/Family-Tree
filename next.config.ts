@@ -38,10 +38,16 @@ const csp = [
     'https://api.cloudinary.com',
     'https://res.cloudinary.com',
     'https://www.google.com',
+    // The Google sign-in helper (gapi) reports its loading to apis.google.com.
+    'https://apis.google.com',
     ...emulatorSources,
   ].join(' '),
   // 'self': with the app domain as authDomain, the auth iframe is served from /__/auth (§9.5).
-  "frame-src 'self' https://*.firebaseapp.com https://www.google.com",
+  // Emulator builds frame the Auth emulator's own iframe instead.
+  [
+    "frame-src 'self' https://*.firebaseapp.com https://www.google.com",
+    ...emulatorSources.filter((source) => source.startsWith('http:')),
+  ].join(' '),
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Security policy: Google's sign-in helper could not report to `apis.google.com`, and builds for the emulators could not frame the Auth emulator, which failed the end-to-end tests on CI since the policy was enforced. Both are allowed now.
 - Phones: the header's save status no longer shows a cut-off word ("সংর…" in Bangla); when everything is saved it shows the tick alone, and screen readers still hear "Saved".
 - Details panel: pressing *Done* straight after typing sometimes did nothing, because the form showed the person's earlier details for a moment while saving and the button jumped. The form now keeps what was typed until the save comes back.
 - Offline: the security policy blocked the tiny image Firestore loads to check the connection when a request fails, which could slow reconnecting. It is now allowed, and a new test edits a tree offline.

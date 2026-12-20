@@ -169,6 +169,19 @@ App Check proves that requests come from your own web pages, which stops scripts
 3. Open the site, add a person, and check *Firebase → App Check → APIs → Cloud Firestore*: almost all requests should show as *verified*.
 4. Only then press **Enforce** for Cloud Firestore (and for Authentication, if the console offers it). Enforcing before the key is live locks everyone out.
 
+### Step 11: Checks before announcing v1.0
+
+The code is ready for release (P8-12): the production image was built and run with this compose file and Caddy, the whole end-to-end suite passed against it, and `deploy.sh` rolled a broken version back on its own. What is left needs your accounts or your eyes:
+
+1. Steps 1–10 above, then open `https://your-domain.com/bn` and create a tree.
+2. **Google sign-in** on an iPhone in Safari, and in Chrome on Android (P1-05). If it fails on iPhone, check Step 9.
+3. **Photos** in your Cloudinary account: add a photo, replace it, delete the person, and check in the Cloudinary *Media Library* that the old images are gone (P5).
+4. **Uptime monitor** on `/api/health` ([OPERATIONS.md §2](OPERATIONS.md#2-uptime-monitor)).
+5. **Bangla export baseline:** look at `e2e/export.spec.ts-snapshots/` and confirm the Bangla text is shaped correctly (AC EXP-05).
+6. **Decisions:** the editor's JavaScript budget (NFR-PERF-05, [PERFORMANCE.md](PERFORMANCE.md#release-check-p8-07)) and whether to collect browser errors with Sentry ([OPERATIONS.md §3](OPERATIONS.md#3-errors)).
+7. **People:** the native Bangla review of the wording (P8-09) and the usability test with five people, including the TalkBack and VoiceOver pass (P8-11, P8-06).
+8. Then release: rename `[Unreleased]` in `CHANGELOG.md` to `[1.0.0]` with the date, and tag the commit `v1.0.0`.
+
 ---
 
 ## 4. Everyday operations

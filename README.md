@@ -127,7 +127,7 @@ flowchart LR
 | P5 | Person details & photos | ✅ Done (the check in a real Cloudinary account waits for the owner's keys) |
 | P6 | List, Circle & Family card views | ✅ Done |
 | P7 | Export & JSON backup | ✅ Done (the Bangla export sign-off waits for the owner) |
-| P8 | Onboarding, polish → **v1.0** | ⏳ Next |
+| P8 | Onboarding, polish → **v1.0** | ✅ Code done (waiting for the owner: go-live checklist in [DEPLOYMENT.md Step 11](docs/DEPLOYMENT.md#step-11-checks-before-announcing-v10), Bangla review, usability test) |
 | P9–P11 | PWA, offline, import/GEDCOM, Generation album → **v1.1** | ⬜ |
 | P12–P14 | Sharing & collaboration, Timeline, Family book → **v1.2** | ⬜ |
 | P15 | Relationship finder → **v1.3** | ⬜ |

@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Details panel: pressing *Done* straight after typing sometimes did nothing, because the form showed the person's earlier details for a moment while saving and the button jumped. The form now keeps what was typed until the save comes back.
+- Offline: the security policy blocked the tiny image Firestore loads to check the connection when a request fails, which could slow reconnecting. It is now allowed, and a new test edits a tree offline.
 - Server setup: `setup-server.sh` could occasionally decide that a server with swap had none, or that an admin had no SSH key, because of how `grep -q` behaves in a pipeline. CI now checks the server scripts with shellcheck, and the whole production stack (image, Caddy, `deploy.sh` with its automatic rollback) was run end to end before release.
 - Link previews in WhatsApp, Facebook and Messenger now show the page's picture on the live site; the picture's address pointed to `localhost` on a self-hosted server.
 - Deploys: the production image builds again; its install step was missing the `patches/` folder (the next-themes fix), so every image build and deploy stopped there.

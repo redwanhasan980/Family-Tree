@@ -26,7 +26,9 @@ const csp = [
   // apis.google.com: the Auth SDK loads gapi for Google sign-in (popup and redirect).
   `script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com https://www.gstatic.com${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
+  // www.google.com: when a request fails, Firestore's connection loads a 1-pixel image from it
+  // to tell "offline" from "server unreachable" (seen while offline in the P8-12 walkthrough).
+  "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com https://www.google.com",
   // data: for the fonts embedded in exported pictures (DESIGN §14).
   "font-src 'self' data:",
   [

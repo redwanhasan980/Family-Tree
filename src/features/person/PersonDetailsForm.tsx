@@ -159,12 +159,20 @@ export function PersonDetailsForm({ person }: { person: Person }) {
   const [synced, setSynced] = useState(person);
   const [editing, setEditing] = useState(false);
   const [dirty, setDirty] = useState(false);
+  // The person as shown when this form last saved: until the save comes back from the store
+  // (a moment later), the form keeps the draft rather than showing the older details again.
+  const [savedOver, setSavedOver] = useState<Person | null>(null);
+  const shown = useRef(person);
   const pending = useRef<{ draft: DetailsDraft; person: Person } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const livingId = useId();
 
+  useEffect(() => {
+    shown.current = person;
+  }, [person]);
+
   // Follow changes made elsewhere (undo, another device) while nobody is typing here.
-  if (person !== synced && !editing && !dirty) {
+  if (person !== synced && person !== savedOver && !editing && !dirty) {
     setSynced(person);
     setDraft(draftFromPerson(person));
   }
@@ -176,6 +184,7 @@ export function PersonDetailsForm({ person }: { person: Person }) {
     if (!job) return;
     setDirty(false);
     const result = editor.run((ctx) => updatePerson(ctx, job.person.id, patchFromDraft(job.draft)));
+    if (result.ok) setSavedOver(shown.current);
     if (result.ok || result.issues.every((i) => i.code === 'noChanges')) {
       setErrors({});
       return;

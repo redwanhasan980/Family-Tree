@@ -138,4 +138,35 @@ describe('PersonDetailsForm (P5-01)', () => {
     });
     expect(screen.getByText('10 / 2,000')).toBeTruthy();
   });
+
+  it('keeps what was typed until its own save comes back, then follows the store', () => {
+    const view = renderForm('en');
+    const show = (subject: Person) =>
+      view.rerender(
+        <NextIntlClientProvider locale="en" messages={en}>
+          <EditorProvider actorId="u1">
+            <PersonDetailsForm person={subject} />
+          </EditorProvider>
+        </NextIntlClientProvider>,
+      );
+    const nickname = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Nickname' });
+
+    act(() => nickname().focus());
+    type('Nickname', 'Karu');
+    // The first save comes back while the field still has focus.
+    const first = { ...person, nickname: 'Karu' };
+    show(first);
+    // A quick last change, then focus leaves the form (a tap on "Done"): it saves at once.
+    fireEvent.change(nickname(), { target: { value: 'Karu mia' } });
+    act(() => nickname().blur());
+    expect(writes.commits).toHaveLength(2);
+    // Until that save comes back, the form must not fall back to "Karu" (P8-12).
+    expect(nickname().value).toBe('Karu mia');
+
+    show({ ...first, nickname: 'Karu mia' });
+    expect(nickname().value).toBe('Karu mia');
+    // A change made elsewhere (undo, another device) still shows.
+    show({ ...first, nickname: 'Karim' });
+    expect(nickname().value).toBe('Karim');
+  });
 });

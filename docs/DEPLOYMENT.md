@@ -26,7 +26,7 @@ flowchart LR
 - The server runs two containers with Docker Compose. **Caddy** gets and renews free HTTPS certificates (Let's Encrypt) and forwards requests to the **web** container.
 - **The server keeps no app data.** People, trees and photos live in Firebase and Cloudinary. The only important file on the server is `/opt/shikor/.env`, which holds the server secrets.
 - **The Firestore security rules and indexes are deployed from the repository** first, in the same Deploy run, so they always match the code. Never edit them in the Firebase console.
-- **Safe deploys:** `deploy.sh` waits for the new version to report healthy. If it doesn't, it switches back to the previous version automatically, and the Deploy run is marked as failed.
+- **Safe deploys:** `deploy.sh` waits for the new version to report healthy. If it doesn't, it switches back to the previous version automatically, and the Deploy run is marked as failed. The site is unavailable for a few seconds while the new version starts; a version that never becomes healthy is given up to two minutes before the switch back.
 
 ---
 

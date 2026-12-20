@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Server setup: `setup-server.sh` could occasionally decide that a server with swap had none, or that an admin had no SSH key, because of how `grep -q` behaves in a pipeline. CI now checks the server scripts with shellcheck, and the whole production stack (image, Caddy, `deploy.sh` with its automatic rollback) was run end to end before release.
 - Link previews in WhatsApp, Facebook and Messenger now show the page's picture on the live site; the picture's address pointed to `localhost` on a self-hosted server.
 - Deploys: the production image builds again; its install step was missing the `patches/` folder (the next-themes fix), so every image build and deploy stopped there.
 - Deploys: the Firestore security rules and indexes are published from the repository in every Deploy run, before the new version starts, so a new server never runs without its rules (needs the new `FIREBASE_DEPLOY_SA` secret, docs/DEPLOYMENT.md). On the server, Caddy now does all compression, which keeps the app's Node process free for requests.

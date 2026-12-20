@@ -33,6 +33,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
+      # The server scripts run as root on the VPS (shellcheck comes with the runner image).
+      - run: shellcheck deploy/*.sh
       - run: pnpm i18n:check
       - run: pnpm test:coverage
 

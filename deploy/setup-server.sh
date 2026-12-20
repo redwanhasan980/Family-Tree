@@ -106,7 +106,7 @@ APT::Periodic::Unattended-Upgrade "1";
 CONF
 
 step "Adding swap if the server has none"
-if ! swapon --show | grep -q .; then
+if [[ -z "$(swapon --show --noheadings)" ]]; then
   mem_mb=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
   if ((mem_mb < 8192)); then
     fallocate -l 2G /swapfile
@@ -125,7 +125,8 @@ if ((HARDEN_SSH)); then
   for home in /home/*; do
     user="$(basename "$home")"
     [[ "$user" == "$DEPLOY_USER" ]] && continue
-    if id -nG "$user" 2>/dev/null | grep -qw sudo && [[ -s "$home/.ssh/authorized_keys" ]]; then has_admin_key=1; fi
+    user_groups="$(id -nG "$user" 2>/dev/null || true)"
+    if [[ " $user_groups " == *" sudo "* && -s "$home/.ssh/authorized_keys" ]]; then has_admin_key=1; fi
   done
   ((has_admin_key)) || die "add your own SSH key for root or a sudo user first; otherwise you would be locked out"
   cat >/etc/ssh/sshd_config.d/60-shikor-hardening.conf <<'CONF'

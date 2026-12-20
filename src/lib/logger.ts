@@ -1,6 +1,8 @@
 /**
  * The only logging entry point (CLAUDE.md). Pass error codes and IDs, never names, emails,
- * phone numbers or addresses. P8-10 forwards errors to Sentry with PII scrubbing.
+ * phone numbers or addresses. On the server the output lands in the container logs
+ * (docs/OPERATIONS.md §3); browser errors stay in the console until the owner chooses a
+ * reporting service.
  */
 type Context = Record<string, string | number | boolean | null | undefined>;
 

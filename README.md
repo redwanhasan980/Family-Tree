@@ -107,7 +107,9 @@ flowchart LR
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phased plan with task IDs, estimates, exit criteria, Definition of Done |
 | [CLAUDE.md](CLAUDE.md) | Conventions and rules for AI-assisted (and human) development |
 | [.claude/skills/family-tree-dev/SKILL.md](.claude/skills/family-tree-dev/SKILL.md) | Step-by-step development workflows and recipes |
-| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured performance (the Tree view benchmark) and the decisions it led to |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Measured performance (benchmarks, the release check, JavaScript budgets) and the decisions it led to |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Running in production: uptime monitor, error logs, quota and server checks |
+| [docs/SECURITY.md](docs/SECURITY.md) | Security review: Content Security Policy, App Check, rules, secrets, dependencies |
 | [CHANGELOG.md](CHANGELOG.md) | Notable changes per release |
 
 ---
@@ -257,7 +259,7 @@ The full checklist is the [Definition of Done](docs/IMPLEMENTATION_PLAN.md#6-def
 
 - **Deployment:** every push to `main` that passes CI deploys to the VPS, with automatic rollback if the new version is unhealthy. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for setup, logs and manual rollbacks.
 - **Free-tier budget:** Firebase Spark (50k reads/day), Cloudinary Free (25 credits/month), plus the VPS's fixed monthly price. The quota math and upgrade triggers are in [DESIGN §28](docs/DESIGN.md#28-cost--quota-analysis).
-- **Monitoring runbook** (to be completed in P8): weekly checks of Firebase usage and Cloudinary credits; alerts at 70%.
+- **Monitoring:** an uptime monitor on `/api/health`, server logs without personal data, and weekly checks of Firestore usage and Cloudinary credits against 70% alert levels. The runbook is [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - **Guest cleanup** (v1.1): a daily job removes guest accounts inactive for more than 365 days.
 
 ---

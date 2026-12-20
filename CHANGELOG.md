@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Phase 8 (in progress), getting ready for v1.0:
+  - **Operations runbook** (docs/OPERATIONS.md): setting up an uptime monitor on `/api/health`, reading the server's error logs, and weekly checks of Firestore and Cloudinary usage against 70% alert levels, with what to do when one is reached.
   - **Landing page:** what শিকড় is and one button to start, with a sample family that draws itself, three reasons to use it, the four views and the privacy promise, in Bangla and English. It loads quickly and creates nothing until you press Start.
   - **Help and Privacy pages** in both languages: answers to the common questions, and what is stored, where, who can see it and how to remove it.
   - **A first visit that guides you:** choose Bangla or English, name the oldest ancestor you remember, then add their children, and a few short tips show how to choose a person, add relatives, switch views and undo. Every step can be skipped. Each view also shows one tip the first time it opens.

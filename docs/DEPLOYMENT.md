@@ -173,6 +173,8 @@ App Check proves that requests come from your own web pages, which stops scripts
 
 ## 4. Everyday operations
 
+Monitoring, the weekly quota check and what to do when the uptime monitor alerts are in [OPERATIONS.md](OPERATIONS.md).
+
 | Task | How |
 | --- | --- |
 | **Deploy** | Push to `main`. Deploy runs after CI passes. Watch it in the **Actions** tab. |

@@ -75,6 +75,20 @@ export async function openView(page: Page, name: 'Tree' | 'Family' | 'Circle' | 
     .filter({ visible: true })
     .getByRole('button', { name, exact: true })
     .click();
+  await settled(page);
+}
+
+/**
+ * Waits until a view's code has loaded (views load on demand) and its entrance animations
+ * have finished, so checks see the view as it stays. Endless animations are ignored.
+ */
+export async function settled(page: Page): Promise<void> {
+  await expect(page.locator('[data-loading="view"]')).toHaveCount(0);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+  );
 }
 
 /** No serious or critical accessibility problems in the main area. */

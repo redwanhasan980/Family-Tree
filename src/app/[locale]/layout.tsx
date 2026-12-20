@@ -16,8 +16,10 @@ import '../globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 // Loaded in both locales: the product name and many person names are Bangla (I18N-10).
+// Only the Bengali subset: Inter comes first in --font-sans and draws every Latin letter,
+// so Hind Siliguri's Latin files would never be used (P8-07: 4 fewer preloaded fonts).
 const hindSiliguri = Hind_Siliguri({
-  subsets: ['bengali', 'latin'],
+  subsets: ['bengali'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-hind-siliguri',
   display: 'swap',

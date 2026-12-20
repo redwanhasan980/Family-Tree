@@ -86,3 +86,43 @@ Nothing needed changing. The List draws only the rows on screen above 200 rows (
 
 **Worth revisiting** (P8-07): the List PDF clones each page with html-to-image (about 0.45 s a page); a print-quality option of 100 dpi halves it.
 
+
+## Release check (P8-07)
+
+**Method.** The production build against the emulators, Chromium only. Page loads are timed by a Playwright script from navigation to the first tree card on screen, with the browser cache off ("first load") and on ("repeat load"), at 4× CPU throttle. "4G" is 9 Mbit/s with 60 ms latency; "slow 4G" is Lighthouse's mobile profile (1.6 Mbit/s, 150 ms). Byte counts are the compressed script bytes from `/_next/static/`. The landing page was also measured with Lighthouse 12.8 (mobile, DevTools throttling). The emulators answer from the same machine, so real Firestore adds a few hundred milliseconds of round trips to the editor's first load.
+
+**Results** (2026-12-20, 4 × Intel Xeon 2.1 GHz cloud VM):
+
+| | Measured | Target |
+| --- | --- | --- |
+| Landing: Lighthouse mobile (slow 4G, 4× CPU) | performance 95, accessibility 100, best practices 100; LCP 1.9 s, TBT 180 ms | ≥ 90, LCP < 2.5 s (NFR-PERF-01) ✓ |
+| Landing: scripts until loaded | 233 KB, no Firebase | |
+| Editor: first load, 4G, 4× CPU | tree drawn in 2.0 s | < 3.5 s (NFR-PERF-02) ✓ |
+| Editor: first load, slow 4G, 4× CPU | tree drawn in 5.4 s | |
+| Editor: repeat load, 4G or slow 4G, 4× CPU | 1.3 s | < 1.5 s (NFR-PERF-02) ✓ |
+| Editor: scripts until the first tree is drawn | about 630–680 KB | ≤ 250 KB (NFR-PERF-05) ✗ |
+| Editor: scripts with every view and the details panel | 710 KB | |
+
+Lighthouse's SEO score was 92 only because the canonical link pointed to another port on the test machine; on the live site it points to the page itself.
+
+**Where the editor's bytes go.** Measured by bundling each library on its own (minified and gzipped, only the functions the app uses):
+
+| Part | Size |
+| --- | --- |
+| Firestore (with the offline cache and listeners) | 175 KB |
+| zod (data validation; the full classic API) | up to 93 KB |
+| React and Next.js | about 120 KB |
+| Firebase Auth | 36 KB |
+| App Check and Firebase core | 13 KB |
+| Our own code, next-intl, Radix, d3 and the Tree view | the rest |
+
+**Assessment of NFR-PERF-05.** The Firebase SDKs and React alone come to about 345 KB, so 250 KB cannot be met while the editor uses the Firestore SDK with its offline cache, which the product relies on (saving offline, instant repeat loads, live updates). The time targets that the budget stands for are met on 4G. The owner decides whether to raise the SRS budget (for example to 700 KB, what the editor loads now) or to accept the exception; until then the CI budget below guards the current size.
+
+**Changes the measurements led to:**
+
+- Each view (Tree, Family card, Circle, List) is now its own chunk. The editor starts loading the open view at once and the others after the tree is on screen and the browser is idle, so switching views does not wait. The details panel loads the same way; the export dialog already loaded only when opened.
+- Pages preload only the Bangla subset of Hind Siliguri (Latin text uses Inter), five font files instead of nine.
+
+**JavaScript budgets in CI.** `e2e/budget.spec.ts` runs with the E2E suite and fails if the landing page's scripts grow over 260 KB or the editor's (with every view loaded) over 760 KB. A full Lighthouse run is not part of CI: its timings vary too much on shared runners to gate commits, so it is repeated by hand before each release with the method above.
+
+**Worth revisiting:** moving the domain schemas to `zod/mini` would save most of zod's bytes; loading Firebase Auth's sign-in methods (popup, redirect, email) only on the account pages would save a little more.

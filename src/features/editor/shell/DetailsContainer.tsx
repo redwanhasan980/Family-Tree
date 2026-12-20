@@ -1,17 +1,29 @@
 'use client';
 
 import { XIcon } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { acceptsShortcuts } from '@/features/editor/shortcuts';
-import { PersonPanel } from '@/features/person/PersonPanel';
+import { whenIdle } from '@/lib/idle';
 import { useTree } from '@/stores/treeStore';
 import { uiStore, useUi } from '@/stores/uiStore';
 
 import { useIsDesktop } from './useIsDesktop';
+
+// The details panel (forms, photos, relationships) is its own chunk: a tree opens without
+// it, and it is fetched once the tree is on screen and the browser is idle, before anyone
+// opens a person (P8-07).
+const loadPersonPanel = () => import('@/features/person/PersonPanel').then((m) => m.PersonPanel);
+const PersonPanel = dynamic(loadPersonPanel, { ssr: false });
+
+function usePreloadPanel(): void {
+  const shown = useTree((s) => s.persons.size > 0);
+  useEffect(() => (shown ? whenIdle(() => void loadPersonPanel(), 4000) : undefined), [shown]);
+}
 
 /**
  * Where a selected person's details open (P3-03): a side panel from 1024 px, a bottom
@@ -24,6 +36,7 @@ export function DetailsContainer() {
   const detailsOpen = useUi((s) => s.detailsOpen);
   const desktop = useIsDesktop();
   const close = () => uiStore.getState().select(null);
+  usePreloadPanel();
 
   useEffect(() => {
     if (!desktop || !person) return;

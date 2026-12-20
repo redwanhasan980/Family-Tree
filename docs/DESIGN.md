@@ -1795,7 +1795,7 @@ A Tab-only walk through the editor reached every control in order with a visible
 
 | Budget / technique | Detail |
 | --- | --- |
-| Editor initial JS ≤ 250 KB gzipped | d3 views, export (html-to-image, jsPDF), the cropper and GEDCOM are each **dynamic imports**. Only the active view loads. |
+| Editor initial JS ≤ 250 KB gzipped | d3 views, export (html-to-image, jsPDF), the cropper and GEDCOM are each **dynamic imports**. Only the active view loads. *As built (P8-07): each view and the details panel are their own chunks; the open view loads at once, the rest once the tree is on screen and the browser is idle. The editor still needs about 650 KB, most of it the Firestore and Auth SDKs and React, so the 250 KB budget is not met (docs/PERFORMANCE.md, owner decision pending).* |
 | Landing page | Static (SSG), fonts self-hosted, hero tree as an inline SVG, no Firebase SDK until the CTA is clicked. |
 | First paint of a tree from cache | `getDocsFromCache` hydrates the store before the listeners attach. |
 | Re-render control | Zustand selectors; memoized graph, layout and cards; the camera transform is imperative. |
@@ -1805,7 +1805,7 @@ A Tab-only walk through the editor reached every control in order with a visible
 | Family book (R3) | one page canvas alive at a time; JPEG pages; yields between pages; lazy-loaded code. |
 | Images | 96 px thumbnails (192 px at dpr ≥ 2), `f_auto,q_auto`, lazy decoding, CacheFirst in the service worker. |
 | Firestore reads | one listener per collection per open tree; no per-person reads; dashboard counts come from `personCount` (no counting queries). |
-| Monitoring | Lighthouse CI on the landing and editor routes (budget assertions); a Playwright trace-based FPS check on a 500-person fixture. |
+| Monitoring | Lighthouse CI on the landing and editor routes (budget assertions); a Playwright trace-based FPS check on a 500-person fixture. *As built (P8-07): CI asserts JavaScript byte budgets for the landing page and the editor (`e2e/budget.spec.ts`); Lighthouse and the FPS benchmark (`pnpm bench:tree`) are run by hand before a release, because their timings vary too much on shared CI runners.* |
 
 ---
 

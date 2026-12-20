@@ -21,15 +21,12 @@ import { isWelcome, welcomeDone } from '@/features/onboarding/progress';
 import { ViewTips } from '@/features/onboarding/ViewTips';
 import { AddRelativeFlows } from '@/features/person/AddRelativeFlows';
 import { DeletePersonFlow } from '@/features/person/DeletePersonDialog';
-import { CircleView } from '@/features/views/circle/CircleView';
-import { FamilyCardView } from '@/features/views/family/FamilyCardView';
-import { ListView } from '@/features/views/list/ListView';
-import { TreeView } from '@/features/views/tree/TreeView';
 import { Link } from '@/i18n/navigation';
 import { APP_NAME } from '@/lib/brand';
 import { hasUser } from '@/lib/domain/auth/session';
 import type { ID, ViewKind } from '@/lib/domain/types';
 import { enabledViews } from '@/lib/features';
+import { whenIdle } from '@/lib/idle';
 import { useTree } from '@/stores/treeStore';
 import { uiStore, useUi } from '@/stores/uiStore';
 
@@ -69,6 +66,43 @@ function useWelcome(treeId: ID): boolean {
 
 // Loaded only when someone exports: it brings jsPDF and html-to-image (NFR-PERF-05).
 const ExportDialog = dynamic(() => import('@/features/export/ExportDialog'), { ssr: false });
+
+// Each view is its own chunk, so a tree opens with only the view it shows (NFR-PERF-05,
+// DESIGN §25). `useViewPreload` starts the download while the tree's data loads.
+const VIEW_LOADERS = {
+  tree: () => import('@/features/views/tree/TreeView').then((m) => m.TreeView),
+  list: () => import('@/features/views/list/ListView').then((m) => m.ListView),
+  circle: () => import('@/features/views/circle/CircleView').then((m) => m.CircleView),
+  family: () => import('@/features/views/family/FamilyCardView').then((m) => m.FamilyCardView),
+};
+
+const viewLoading = () => (
+  <Skeleton
+    data-loading="view"
+    className="mx-auto mt-6 h-40 w-[calc(100%-2rem)] max-w-2xl rounded-2xl"
+  />
+);
+const TreeView = dynamic(VIEW_LOADERS.tree, { ssr: false, loading: viewLoading });
+const ListView = dynamic(VIEW_LOADERS.list, { ssr: false, loading: viewLoading });
+const CircleView = dynamic(VIEW_LOADERS.circle, { ssr: false, loading: viewLoading });
+const FamilyCardView = dynamic(VIEW_LOADERS.family, { ssr: false, loading: viewLoading });
+
+/**
+ * Starts loading the current view's code right away, before the tree's data arrives. The other
+ * views follow once the tree is on screen and the browser is idle, so they don't compete with
+ * the tree's data on a slow connection and switching views later doesn't wait for a download.
+ */
+function useViewPreload(): void {
+  const view = useUi((s) => s.view);
+  const shown = useTree((s) => s.persons.size > 0);
+  useEffect(() => {
+    if (view in VIEW_LOADERS) void VIEW_LOADERS[view as keyof typeof VIEW_LOADERS]();
+  }, [view]);
+  useEffect(() => {
+    if (!shown) return;
+    return whenIdle(() => Object.values(VIEW_LOADERS).forEach((load) => void load()), 5000);
+  }, [shown]);
+}
 
 /** Opens the UI state for this tree once its settings are known, and mirrors it in the URL. */
 function useEditorUrlState(treeId: ID, defaultView: ViewKind | undefined): void {
@@ -204,9 +238,7 @@ function ViewArea() {
   const count = useTree((s) => s.persons.size);
   const expected = useTree((s) => s.tree?.personCount ?? 0);
   if (count === 0 && expected === 0) return <EmptyTree />;
-  if (count === 0) {
-    return <Skeleton className="mx-auto mt-6 h-40 w-[calc(100%-2rem)] max-w-2xl rounded-2xl" />;
-  }
+  if (count === 0) return viewLoading();
   if (view === 'tree') return <TreeView />;
   if (view === 'list') return <ListView />;
   if (view === 'circle') return <CircleView />;
@@ -225,6 +257,7 @@ export function EditorShell({ treeId }: { treeId: ID }) {
   const tree = useTree((s) => s.tree);
   const [panel, setPanel] = useState<'settings' | 'statistics' | 'more' | 'export' | null>(null);
   useEditorUrlState(treeId, tree?.settings.defaultView);
+  useViewPreload();
   useLeaveWarning();
   const welcome = useWelcome(treeId);
   const grown = useTreeGrowth(treeId);

@@ -146,7 +146,7 @@ export function EditorHeader({
           <div className="flex min-w-0 flex-1 flex-col lg:max-w-72 lg:flex-none">
             <TreeSwitcher tree={tree} uid={uid} className="h-9 lg:h-10" />
             <div className="flex min-w-0 items-center gap-2 px-2 lg:hidden">
-              <SaveStatus className="text-xs" />
+              <SaveStatus className="text-xs" compact />
               {guest && <GuestChip className="min-h-6 px-2 text-xs" />}
             </div>
           </div>

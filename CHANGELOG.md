@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Phones: the header's save status no longer shows a cut-off word ("সংর…" in Bangla); when everything is saved it shows the tick alone, and screen readers still hear "Saved".
 - Details panel: pressing *Done* straight after typing sometimes did nothing, because the form showed the person's earlier details for a moment while saving and the button jumped. The form now keeps what was typed until the save comes back.
 - Offline: the security policy blocked the tiny image Firestore loads to check the connection when a request fails, which could slow reconnecting. It is now allowed, and a new test edits a tree offline.
 - Server setup: `setup-server.sh` could occasionally decide that a server with swap had none, or that an admin had no SSH key, because of how `grep -q` behaves in a pipeline. CI now checks the server scripts with shellcheck, and the whole production stack (image, Caddy, `deploy.sh` with its automatic rollback) was run end to end before release.

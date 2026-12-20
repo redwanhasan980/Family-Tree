@@ -49,6 +49,6 @@ Every handler under `src/app/api` (except `/api/health`) calls `verifyRequest()`
 
 ## Secrets
 
-- CI runs **gitleaks** over the whole history on every push (`secrets` job). The full history was clean at this review. The three reviewed false positives (empty `CRON_SECRET=` lines in the example env files) are listed by fingerprint in `.gitleaksignore`.
+- CI runs **gitleaks** over the whole history on every push (`secrets` job). The full history was clean at this review. The reviewed false positives (empty `CRON_SECRET=` lines in the example env files, also repeated by the PR #2 merge commit) are listed by fingerprint in `.gitleaksignore`. Scan locally with `gitleaks git --log-opts="--all -m" .` to match CI, whose newer git includes merge commits.
 - Only `.env.example` and `deploy/env.server.example` are committed, both without values. The Firebase Admin and Cloudinary modules start with `import 'server-only'`, and only `NEXT_PUBLIC_*` values reach the browser.
 - Deploy credentials live in GitHub secrets. The service account that deploys the rules can't read data, and the server's account can't change the rules (docs/DEPLOYMENT.md Step 6).

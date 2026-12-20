@@ -38,7 +38,7 @@ pnpm test           # vitest (unit + component)
 pnpm test:coverage  # vitest with the domain coverage gate (CI)
 pnpm test:rules     # rules tests + *.emulator.test.ts integration tests (runs firebase emulators:exec)
 pnpm test:e2e       # playwright (mobile + desktop); starts the emulators itself; run pnpm build first
-pnpm i18n:check     # en/bn message key parity
+pnpm i18n:check     # en/bn message key parity, and no unused keys
 pnpm bench:tree     # Tree view benchmark (needs emulators, seed, pnpm build && pnpm start --port 3100)
 pnpm build          # production build
 ```

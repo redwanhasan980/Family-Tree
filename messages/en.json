@@ -72,12 +72,9 @@
     "retry": "Try again"
   },
   "nav": {
-    "trees": "My trees",
     "settings": "Settings",
     "signUp": "Create account",
-    "logIn": "Log in",
-    "logOut": "Log out",
-    "home": "Home"
+    "logOut": "Log out"
   },
   "session": {
     "loading": "Loading…",
@@ -293,7 +290,6 @@
     "nameLabel": "Name",
     "namePlaceholder": "For example: Abdul Karim",
     "nameHint": "In Bangla or English. You can add the other later.",
-    "addTitle": "Add a person",
     "add": "Add",
     "nameEn": "Name in English",
     "nameBn": "Name in Bangla",
@@ -328,7 +324,6 @@
     },
     "kindLabel": "How {name} is a parent",
     "statusLabel": "Marriage with {name}",
-    "otherParentLabel": "Other parent",
     "moveUp": "Move {name} up",
     "moveDown": "Move {name} down",
     "removeLink": "Remove this relationship with {name}",
@@ -514,7 +509,6 @@
     "relation": "{role}: {name}",
     "relationStatus": "{role} ({status}): {name}",
     "seeFirst": "Also listed at {number}",
-    "goToFirst": "Go to {name} at {number}",
     "reorder": "Drag to change the order: {name}",
     "up": "Up",
     "down": "Down",
@@ -650,7 +644,6 @@
     "linkAsParent": "Father or mother",
     "search": "Search by name or nickname",
     "noMatches": "No one matches.",
-    "linked": "Linked.",
     "showFromHere": "Show the tree from here",
     "makeRoot": "Start the tree from this person",
     "openDetails": "Details"
@@ -716,7 +709,6 @@
   },
   "export": {
     "menu": "Save or share",
-    "picture": "Picture or PDF…",
     "title": "Save a picture or PDF",
     "description": "Save this view to share or print. Bangla names come out exactly as on screen.",
     "format": "File type",

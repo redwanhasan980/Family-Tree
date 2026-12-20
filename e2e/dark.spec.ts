@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
 
 import { openExport } from './support/export';
 import { familyOfFour, findPerson, isPhone, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Dark mode on every screen (P8-05, UX-05): the theme follows the system, and every
 // screen passes axe (contrast included) with the whole page checked, not only `main`.

@@ -7,10 +7,19 @@ import type { NextConfig } from 'next';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const isDev = process.env.NODE_ENV !== 'production';
+// Builds that talk to the local Emulator Suite (dev, CI's E2E run) must reach it over http.
+const emulatorHost = process.env.NEXT_PUBLIC_EMULATOR_HOST || '127.0.0.1';
+const emulatorSources =
+  isDev || process.env.NEXT_PUBLIC_USE_EMULATORS === 'true'
+    ? [`http://${emulatorHost}:*`, `ws://${emulatorHost}:*`, 'ws://localhost:*']
+    : [];
 
 /**
- * Content Security Policy (DESIGN §24). Report-only until P8-08, when it is tightened
- * with nonces and enforced; violations show up in the browser console meanwhile.
+ * Content Security Policy (DESIGN §24), enforced since P8-08. Scripts keep
+ * 'unsafe-inline' instead of nonces: a nonce would make every page render per request,
+ * including the static landing page. React escapes all user text and nothing renders
+ * raw HTML, and the other directives (no outside scripts or frames, a fixed list of hosts
+ * to connect to, no plugins, no framing) still hold. docs/SECURITY.md has the reasoning.
  */
 const csp = [
   "default-src 'self'",
@@ -27,7 +36,7 @@ const csp = [
     'https://api.cloudinary.com',
     'https://res.cloudinary.com',
     'https://www.google.com',
-    ...(isDev ? ['http://127.0.0.1:*', 'ws://127.0.0.1:*', 'ws://localhost:*'] : []),
+    ...emulatorSources,
   ].join(' '),
   // 'self': with the app domain as authDomain, the auth iframe is served from /__/auth (§9.5).
   "frame-src 'self' https://*.firebaseapp.com https://www.google.com",
@@ -44,7 +53,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   // Camera stays available to this site for taking person photos (MED-01).
   { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=()' },
-  { key: 'Content-Security-Policy-Report-Only', value: csp },
+  { key: 'Content-Security-Policy', value: csp },
 ];
 
 /**

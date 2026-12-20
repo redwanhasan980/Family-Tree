@@ -1,5 +1,3 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import {
   readProfile,
   readUid,
@@ -7,6 +5,7 @@ import {
   uniqueEmail,
   verifyEmailInEmulator,
 } from './support/emulators';
+import { expect, test, type Page } from './support/test';
 
 // Phase 1: guest sessions, sign-up by linking, log-in, reset, settings (against the emulators).
 

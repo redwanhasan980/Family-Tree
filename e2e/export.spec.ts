@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import { expect, test, type Page } from '@playwright/test';
-
 import { choose, openExport, save } from './support/export';
 import { familyOfFour, newTree, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 7: pictures, PDFs and the JSON backup (P7-08).
 

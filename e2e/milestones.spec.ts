@@ -1,7 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { openExport, save } from './support/export';
 import { expectAccessible, familyOfFour, findPerson, newTree } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 8: sign-up invitations for guests (AUTH-03) and milestone celebrations (UX-04).
 // Onboarding is done as for the other specs, but no invitation has been dismissed yet.

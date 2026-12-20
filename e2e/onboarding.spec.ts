@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { expectAccessible } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 8: the first-run wizard and the first-use tips (P8-02, ONB-02, ONB-03).
 // These visitors are new: none of the "already onboarded" storage the other specs get.

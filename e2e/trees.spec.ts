@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { readUid, seedTree, signedInUid } from './support/emulators';
+import { expect, test, type Page } from './support/test';
 
 // Phase 3: the dashboard (TREE-01..03) and the editor shell (VIS-01, TREE-06/07/08).
 

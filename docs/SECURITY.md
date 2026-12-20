@@ -18,3 +18,37 @@ What was checked before v1.0, what was changed, and the risks that were accepted
 
 - **Accepted (production, moderate):** `glob` and `minimatch` inside `firebase-admin` → `google-gax` → `rimraf`. Fixing them needs new major versions that `rimraf` doesn't support, and the app never passes user input to them.
 - **Accepted (dev only):** the Firebase CLI (`firebase-tools` 15, used for the local emulators and for deploying rules from CI) brings in old `tar`, `hono`, `@hono/node-server`, `body-parser`, `ws`, `uuid`, `glob` and `@opentelemetry/core`. The emulators listen only on `127.0.0.1`, and the archives `tar` unpacks are the emulator downloads from Google over HTTPS. The fix is `firebase-tools` 16, a new major version released 2026-12-16. Upgrade to it once it has settled, and re-run `pnpm test:rules` and the Deploy workflow's `firestore` job afterwards.
+
+## Content Security Policy and headers
+
+- The policy in `next.config.ts` is **enforced** (it was report-only before P8-08). Every E2E test fails if the page logs a CSP violation (`e2e/support/test.ts`), so a blocked font, image, connection or frame shows up in CI.
+- **Scripts allow `'unsafe-inline'`, not nonces.** Next.js puts inline scripts in every page. A nonce would have to be new on every request, which makes every page render per request and gives up the static landing, help and privacy pages (DESIGN §25). The rest of the policy still holds: scripts come only from this site, Google sign-in and reCAPTCHA; the page can connect only to Firebase, Cloudinary and Google; no plugins (`object-src 'none'`); no `<base>` tricks; forms post only here; nobody may frame the app. React escapes all user text and nothing in `src/` uses `dangerouslySetInnerHTML`. Revisit nonces if the app ever renders user-supplied HTML.
+- Builds made for the emulators (`NEXT_PUBLIC_USE_EMULATORS=true`, as in CI) also allow `http://` and `ws://` to the emulator host. Production builds don't.
+- Other headers: HSTS (2 years, subdomains, preload), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` that keeps only the camera (for person photos). Firebase's `/__/auth` helper keeps its own headers, because the SDK frames it.
+
+## App Check
+
+- **Server:** `verifyRequest()` checks the `X-Firebase-AppCheck` token on every Route Handler except `/api/health`, and requires it as soon as `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is set (`src/lib/server/auth.ts`).
+- **Client:** App Check with reCAPTCHA v3 starts when the site key is present (`src/lib/firebase/client.ts`).
+- **Firestore and Auth enforcement** is a switch in the Firebase console, to be pressed after the key is live and the metrics show verified traffic: docs/DEPLOYMENT.md Step 10.
+
+## Security rules
+
+Reviewed line by line against DESIGN §8 (97 rules and emulator tests pass):
+
+- Every read and write of a tree's people, relationships and activity checks the caller's role in the tree. Writes check the tree as it will be after the batch, deletes the tree as it was.
+- Each document type has an exact list of allowed fields, with types and sizes. Relationship IDs must match the people they join. Photo IDs must sit in the tree's and person's own Cloudinary folder.
+- Every write is stamped with its author and the server time. Activity entries are append-only.
+- Owners can't add members (only the server can, through invites, from R3). Editors can change only the tree's name, description, settings, root and count. Members can only remove themselves.
+- Merge tickets, rate-limit counters and everything else not listed are closed to clients.
+- **Accepted:** the number of people per tree (`personCount` ≤ 5,000) is kept by the app, not counted by the rules, which can't count documents. Custom fields are capped at 20 per person but each field's size is limited only by Firestore's 1 MiB document limit. App Check (above) is what stops scripted abuse of both.
+
+## Route Handlers
+
+Every handler under `src/app/api` (except `/api/health`) calls `verifyRequest()` (ID token with revocation check, plus App Check), reads its body through a Zod schema (`readJson`), and answers errors as `{ error: { code, message } }`. Guests are refused unless a route allows them. Photo signing has a per-user rate limit (60 an hour), and the merge ticket route has its own limit. Tree deletion re-checks that the caller is the owner.
+
+## Secrets
+
+- CI runs **gitleaks** over the whole history on every push (`secrets` job). The full history was clean at this review. The three reviewed false positives (empty `CRON_SECRET=` lines in the example env files) are listed by fingerprint in `.gitleaksignore`.
+- Only `.env.example` and `deploy/env.server.example` are committed, both without values. The Firebase Admin and Cloudinary modules start with `import 'server-only'`, and only `NEXT_PUBLIC_*` values reach the browser.
+- Deploy credentials live in GitHub secrets. The service account that deploys the rules can't read data, and the server's account can't change the rules (docs/DEPLOYMENT.md Step 6).

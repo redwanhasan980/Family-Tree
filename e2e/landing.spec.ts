@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './support/test';
 
 // Phase 8: the landing, help and privacy pages (P8-01, P8-04).
 

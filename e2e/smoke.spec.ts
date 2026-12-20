@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './support/test';
 
 // Phase 0 smoke tests: locale routing, brand, language and theme switches, a11y, headers.
 
@@ -79,6 +80,9 @@ test('sends the security headers', async ({ request }) => {
   expect(headers['x-frame-options']).toBe('DENY');
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(headers['strict-transport-security']).toContain('max-age=');
-  expect(headers['content-security-policy-report-only']).toContain("frame-ancestors 'none'");
+  // Enforced since P8-08 (docs/SECURITY.md).
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(headers['content-security-policy']).toContain("object-src 'none'");
+  expect(headers['content-security-policy-report-only']).toBeUndefined();
   expect(headers['x-powered-by']).toBeUndefined();
 });

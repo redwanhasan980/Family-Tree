@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { expectAccessible, familyOfFour, findPerson, isPhone, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 6: ancestors in the Tree view, and moving between views (P6-06, P6-08, P6-09).
 

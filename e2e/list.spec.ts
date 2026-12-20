@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { expectAccessible, familyOfFour, isPhone, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 6: the List view, an outline of the family (P6-01, P6-02, P6-09).
 

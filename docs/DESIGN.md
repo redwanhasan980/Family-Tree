@@ -1781,6 +1781,8 @@ Tip: pasting a multi-line list creates one row per line. Gender is guessed from 
 
 **CSP sketch:** `default-src 'self'`; `img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com`; `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://api.cloudinary.com https://res.cloudinary.com https://www.google.com`; `frame-src https://<project>.firebaseapp.com https://www.google.com` (reCAPTCHA); `script-src 'self' 'nonce-…' https://www.google.com https://www.gstatic.com`; `style-src 'self' 'unsafe-inline'`; `font-src 'self'`. It is tightened during Phase 8 with report-only mode first.
 
+*As built in P8-08:* the policy is enforced. Scripts keep `'unsafe-inline'` instead of nonces so the public pages stay static, and emulator builds also allow the emulator host. Every E2E test fails on a CSP violation. App Check is required by `verifyRequest()` once the reCAPTCHA key is set. CI runs gitleaks over the whole history and `pnpm audit --prod --audit-level=high`. The review, with the risks accepted on purpose, is in `docs/SECURITY.md`.
+
 ---
 
 ## 25. Performance design

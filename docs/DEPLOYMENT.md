@@ -160,6 +160,15 @@ Go to *GitHub → Actions → **Deploy** → Run workflow* (on `main`). After a 
 
 Add your domain under *Firebase → Authentication → Settings → Authorized domains*. Add `https://your-domain.com/__/auth/handler` to the Google OAuth client's redirect URIs, and set the `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` variable to your domain. The step-by-step list is in the [README's production notes](../README.md#5-production-notes) (DESIGN §9.5).
 
+### Step 10: App Check against bots (from Phase 8)
+
+App Check proves that requests come from your own web pages, which stops scripts from creating guest accounts and filling the database (DESIGN §24).
+
+1. Create a **reCAPTCHA v3** key at [google.com/recaptcha/admin](https://www.google.com/recaptcha/admin) for your domain. Put its *site key* in the `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` variable (Step 6), and its *secret key* in *Firebase → App Check → Apps → your web app → reCAPTCHA v3*.
+2. Re-run **Deploy**. From now on the app's own server refuses requests without a valid App Check token.
+3. Open the site, add a person, and check *Firebase → App Check → APIs → Cloud Firestore*: almost all requests should show as *verified*.
+4. Only then press **Enforce** for Cloud Firestore (and for Authentication, if the console offers it). Enforcing before the key is live locks everyone out.
+
 ---
 
 ## 4. Everyday operations

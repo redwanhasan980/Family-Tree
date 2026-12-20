@@ -1,8 +1,7 @@
 import path from 'node:path';
 
-import { expect, test, type Page } from '@playwright/test';
-
 import { openExport, save } from './support/export';
+import { expect, test, type Page } from './support/test';
 
 // Phase 5: a photo from upload to the tree, the panel and the dashboard (P5-07).
 // Cloudinary is mocked: uploads answer with what was sent, and delivery serves a test image.

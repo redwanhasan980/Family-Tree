@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Security
 
 - Next.js updated to 16.4.6, which fixes several published security issues. Patched versions of a few libraries used by Firebase and the PDF export are pinned, and CI now fails when a high or critical advisory affects what the app ships (docs/SECURITY.md).
+- The Content Security Policy is now enforced, so the browser refuses scripts, frames and connections from anywhere the app doesn't use. CI checks every commit for leaked secrets. The security review and its results are in docs/SECURITY.md, and docs/DEPLOYMENT.md has a new step for turning on App Check.
 
 ### Fixed
 

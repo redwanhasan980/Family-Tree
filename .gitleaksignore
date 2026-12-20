@@ -1,0 +1,4 @@
+# Reviewed false positives (P8-08): the empty CRON_SECRET= lines in the example env files.
+54046fa8908d28059f2c2e40e8bc74e776ed9420:.env.example:generic-api-key:28
+54046fa8908d28059f2c2e40e8bc74e776ed9420:deploy/env.server.example:generic-api-key:18
+ad25383469883b26194ed9228deeded3df9772a2:.env.example:generic-api-key:27

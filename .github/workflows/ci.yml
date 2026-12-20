@@ -36,6 +36,21 @@ jobs:
       - run: pnpm i18n:check
       - run: pnpm test:coverage
 
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # Every commit, not only the latest; reviewed false positives are in .gitleaksignore.
+      - name: Scan the history with gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner .
+
   rules:
     name: Firestore rules
     runs-on: ubuntu-latest

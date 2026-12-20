@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { expectAccessible, isPhone, newTree, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 6: the Family card, one family at a time (P6-10..13, FC-01..08).
 

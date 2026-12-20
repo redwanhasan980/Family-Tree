@@ -1,6 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import { expectAccessible, familyOfFour, isPhone, openView } from './support/family';
+import { expect, test, type Page } from './support/test';
 
 // Phase 6: the Circle view (P6-04, P6-05, P6-09).
 

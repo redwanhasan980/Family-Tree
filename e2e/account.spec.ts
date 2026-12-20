@@ -1,5 +1,3 @@
-import { expect, test, type Page } from '@playwright/test';
-
 import {
   authUserExists,
   createAccount,
@@ -9,6 +7,7 @@ import {
   signedInUid,
   uniqueEmail,
 } from './support/emulators';
+import { expect, test, type Page } from './support/test';
 
 // Phase 3: the guest merge (AUTH-06/07) and deleting data (AUTH-10/12).
 

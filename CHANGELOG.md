@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Security
+
+- Next.js updated to 16.4.6, which fixes several published security issues. Patched versions of a few libraries used by Firebase and the PDF export are pinned, and CI now fails when a high or critical advisory affects what the app ships (docs/SECURITY.md).
+
 ### Fixed
 
 - Link previews in WhatsApp, Facebook and Messenger now show the page's picture on the live site; the picture's address pointed to `localhost` on a self-hosted server.
